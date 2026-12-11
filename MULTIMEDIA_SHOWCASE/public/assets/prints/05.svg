@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+<defs>
+  <pattern id="grid" width="27" height="27" patternUnits="userSpaceOnUse"><path d="M27 0H0v27" fill="none" stroke="#EDF2F5" opacity=".29"/></pattern>
+  <pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1.8" fill="#EDF2F5" opacity=".7"/></pattern>
+  <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".62" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<path fill="#B0BEE6" d="M0 0h800v500H0z"/>
+<defs><pattern id="squares" width="134" height="134" patternUnits="userSpaceOnUse"><path fill="#E3E9F2" d="M0 0h134v134H0z"/><path fill="#556BB0" d="M0 0h67v67H0zm67 67h67v67H67z"/></pattern></defs><g transform="rotate(-15 400 250)"><path d="M160 80h521v343H160z" fill="#8496C4"/><path d="M140 61h521v343H140z" fill="url(#squares)"/></g><path d="M307 382v-31h24v-32c-3-45 20-86 64-122l-38 12-31 46-58-12 12-49 69-73 13-44 32 34c99 12 136 83 117 167l-14 41v32h24v31z" fill="#4F5D8C" transform="translate(15 12)"/><path d="M307 382v-31h24v-32c-3-45 20-86 64-122l-38 12-31 46-58-12 12-49 69-73 13-44 32 34c99 12 136 83 117 167l-14 41v32h24v31z" fill="#182244"/><circle cx="354" cy="167" r="10" fill="#F1C650"/><path d="M331 351h166" fill="none" stroke="#EDF2F5" stroke-width="4"/>
+<rect width="800" height="500" filter="url(#paper)" opacity=".12" style="mix-blend-mode:multiply"/>
+<path d="M20 45V20h25m710 0h25v25M20 455v25h25m710 0h25v-25" stroke="#EDF2F5" stroke-opacity=".75" stroke-width="2" fill="none"/>
+</svg>

@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catur</title>
+
+<style>
+:root {
+  --bg: #c9c9c2;
+  --fg: #171712;
+  --card: #fff;
+  --light: #fdf6ec;
+  --dark: #7a93ad;
+  --mute: #566474;
+  --accent: #2c4a6b;
+  --line: #b9c4d0;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+:root[data-theme="dark"] {
+  --bg: #141a21;
+  --fg: #e6ebf0;
+  --card: #1f2832;
+  --light: #b7a3d0;
+  --dark: #566689;
+  --mute: #9aabb6;
+  --line: #43414f;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.4 Georgia, "Times New Roman", serif;
+}
+
+.wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px;
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin: 4px 0 10px;
+  letter-spacing: .1em;
+}
+
+.bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+
+select, button {
+  font: inherit;
+  font-size: .9rem;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--fg);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(.96);
+}
+
+button:focus-visible,
+.sq:focus-visible {
+  outline: 3px solid #e6a800;
+  outline-offset: 2px;
+}
+
+#status {
+  font-weight: 700;
+  margin: 10px 0;
+  min-height: 1.4em;
+}
+
+#board {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  overflow: hidden;
+  user-select: none;
+  box-shadow: 0 0 0 2px var(--line);
+}
+
+.sq {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: min(10.5vw, 56px);
+  line-height: 1;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  font-family: "Segoe UI Symbol", "DejaVu Sans", sans-serif;
+}
+
+.sq.light {
+  background: var(--light);
+}
+
+.sq.dark {
+  background: var(--dark);
+}
+
+.sq.last {
+  box-shadow: inset 0 0 0 4px #d3d272;
+}
+
+.sq.sel {
+  box-shadow: inset 0 0 0 4px #e6a800;
+}
+
+.sq.check {
+  box-shadow: inset 0 0 0 5px #e64545;
+}
+
+.sq.hint::after {
+  content: "";
+  position: absolute;
+  width: 24%;
+  height: 24%;
+  border-radius: 50%;
+  background: rgba(0,0,0,.3);
+  pointer-events: none;
+}
+
+.sq.hint.occupied::after {
+  width: 85%;
+  height: 85%;
+  border: 5px solid rgba(0,0,0,.35);
+  background: none;
+}
+
+.pc {
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 1px 2px rgba(0,0,0,.4);
+}
+
+.co {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  font: 10px/1 sans-serif;
+  opacity: .55;
+  pointer-events: none;
+}
+
+.co.right {
+  left: auto;
+  right: 3px;
+  top: auto;
+  bottom: 3px;
+}
+
+.moves {
+  margin-top: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: .9rem;
+  max-height: 110px;
+  overflow: auto;
+  color: var(--mute);
+}
+
+.hint-text {
+  font-size: .85rem;
+  color: var(--mute);
+  margin: 8px 0;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+.modal.on {
+  display: flex;
+}
+
+.modal .dialog {
+  background: var(--card);
+  padding: 14px;
+  border-radius: 8px;
+  min-width: 210px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.modal button {
+  font-size: 2rem;
+  padding: 2px 12px;
+  line-height: 1.2;
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <h1>Catur</h1>
+
+  <div class="bar">
+    <select id="mode" aria-label="Mode">
+      <option value="w">Kamu Putih, lawan komputer</option>
+      <option value="b">Kamu Hitam (komputer jalan duluan)</option>
+      <option value="2">2 pemain</option>
+    </select>
+
+    <select id="lvl" aria-label="Tingkat">
+      <option value="1">Mudah</option>
+      <option value="2" selected>Sedang</option>
+      <option value="3">Sulit</option>
+    </select>
+  </div>
+
+  <div class="bar">
+    <button class="p" id="new">Permainan baru</button>
+    <button id="undo">Batalkan</button>
+    <button id="flip">Putar papan</button>
+  </div>
+
+  <div id="status" aria-live="polite"></div>
+  <div id="board" aria-label="Papan catur"></div>
+
+  <div class="hint-text">
+    Klik bidak, lalu klik petak tujuan.
+  </div>
+
+  <div class="moves" id="moves">Langkah: —</div>
+</div>
+
+<div class="modal" id="promo">
+  <div class="dialog" id="options"
+       aria-label="Pilih promosi pion"></div>
+</div>
+
+<script>
+const C = ' PNBRQK';
+
+const V = {
+  p:100, n:320, b:330,
+  r:500, q:900, k:0
+};
+
+const KN = [
+  [2,1],[2,-1],[-2,1],[-2,-1],
+  [1,2],[1,-2],[-1,2],[-1,-2]
+];
+
+const DIR = [
+  [1,0],[-1,0],[0,1],[0,-1],
+  [1,1],[1,-1],[-1,1],[-1,-1]
+];
+
+const KG = DIR;
+
+const GLYPH = {
+  K:'♔', Q:'♕', R:'♖',
+  B:'♗', N:'♘', P:'♙',
+  k:'♚', q:'♛', r:'♜',
+  b:'♝', n:'♞', p:'♟'
+};
+
+function init() {
+  const b = Array.from(
+    {length:8},
+    () => Array(8).fill('')
+  );
+
+  for(let x=0; x<8; x++) {
+    b[1][x] = 'p';
+    b[6][x] = 'P';
+  }
+
+  b[0] = 'rnbqkbnr'.split('');
+  b[7] = 'RNBQKBNR'.split('');
+
+  return {
+    b,
+    turn:'w',
+    castle:'KQkq',
+    ep:null,
+    half:0,
+    full:1
+  };
+}
+
+const inside = (r,c) =>
+  r>=0 && r<8 && c>=0 && c<8;
+
+const side = p =>
+  p ? (p===p.toUpperCase()?'w':'b') : null;
+
+const foe = s => s==='w'?'b':'w';
+
+const clone = s => ({
+  b:s.b.map(row=>row.slice()),
+  turn:s.turn,
+  castle:s.castle,
+  ep:s.ep && s.ep.slice(),
+  half:s.half,
+  full:s.full
+});
+
+function attacked(s,r,c,by) {
+  const b=s.b;
+  const pawn=by==='w'?'P':'p';
+  const pr=by==='w'?r+1:r-1;
+
+  for(const dc of [-1,1]) {
+    if(inside(pr,c+dc) &&
+       b[pr][c+dc]===pawn)
+      return true;
+  }
+
+  for(const [dr,dc] of KN) {
+    const rr=r+dr, cc=c+dc;
+
+    if(inside(rr,cc) &&
+       b[rr][cc]===(by==='w'?'N':'n'))
+      return true;
+  }
+
+  for(const [dr,dc] of KG) {
+    const rr=r+dr, cc=c+dc;
+
+    if(inside(rr,cc) &&
+       b[rr][cc]===(by==='w'?'K':'k'))
+      return true;
+  }
+
+  for(let d=0; d<8; d++) {
+    const [dr,dc]=DIR[d];
+    let rr=r+dr, cc=c+dc;
+
+    while(inside(rr,cc)) {
+      const p=b[rr][cc];
+
+      if(p) {
+        if(side(p)===by) {
+          const q=p.toLowerCase();
+
+          if(q==='q' ||
+             (d<4 && q==='r') ||
+             (d>=4 && q==='b'))
+            return true;
+        }
+        break;
+      }
+
+      rr+=dr;
+      cc+=dc;
+    }
+  }
+
+  return false;
+}
+
+function pseudo(s) {
+  const b=s.b, ms=[], turn=s.turn;
+
+  const push=(r,c,rr,cc,promo=null,extra={})=>
+    ms.push({r,c,rr,cc,promo,...extra});
+
+  for(let r=0; r<8; r++)
+  for(let c=0; c<8; c++) {
+    const p=b[r][c];
+
+    if(!p || side(p)!==turn)
+      continue;
+
+    const q=p.toLowerCase();
+
+    if(q==='p') {
+      const step=turn==='w'?-1:1;
+      const start=turn==='w'?6:1;
+      const end=turn==='w'?0:7;
+
+      const add=(rr,cc,extra={})=>{
+        if(rr===end) {
+          for(const prom of ['q','r','b','n'])
+            push(r,c,rr,cc,prom,extra);
+        } else {
+          push(r,c,rr,cc,null,extra);
+        }
+      };
+
+      const rr=r+step;
+
+      if(inside(rr,c) && !b[rr][c]) {
+        add(rr,c);
+
+        if(r===start && !b[r+2*step][c])
+          push(r,c,r+2*step,c);
+      }
+
+      for(const dc of [-1,1]) {
+        const cc=c+dc;
+
+        if(!inside(rr,cc))
+          continue;
+
+        if(b[rr][cc] &&
+           side(b[rr][cc])!==turn &&
+           b[rr][cc].toLowerCase()!=='k') {
+          add(rr,cc);
+        }
+        else if(s.ep &&
+                s.ep[0]===rr &&
+                s.ep[1]===cc) {
+          add(rr,cc,{enpassant:true});
+        }
+      }
+    }
+
+    else if(q==='n' || q==='k') {
+      const dirs=q==='n'?KN:KG;
+
+      for(const [dr,dc] of dirs) {
+        const rr=r+dr, cc=c+dc;
+
+        if(inside(rr,cc) &&
+           side(b[rr][cc])!==turn &&
+           b[rr][cc].toLowerCase()!=='k')
+          push(r,c,rr,cc);
+      }
+
+      if(q==='k' &&
+         c===4 &&
+         r===(turn==='w'?7:0) &&
+         !inCheck(s,turn)) {
+
+        const rights=turn==='w'
+          ? ['K','Q'] : ['k','q'];
+
+        const rook=turn==='w'?'R':'r';
+
+        if(s.castle.includes(rights[0]) &&
+           b[r][7]===rook &&
+           !b[r][5] && !b[r][6] &&
+           !attacked(s,r,5,foe(turn)) &&
+           !attacked(s,r,6,foe(turn))) {
+          push(r,c,r,6,null,{castle:true});
+        }
+
+        if(s.castle.includes(rights[1]) &&
+           b[r][0]===rook &&
+           !b[r][1] && !b[r][2] &&
+           !b[r][3] &&
+           !attacked(s,r,3,foe(turn)) &&
+           !attacked(s,r,2,foe(turn))) {
+          push(r,c,r,2,null,{castle:true});
+        }
+      }
+    }
+
+    else {
+      const dirs=q==='b'
+        ? DIR.slice(4)
+        : q==='r'
+        ? DIR.slice(0,4)
+        : DIR;
+
+      for(const [dr,dc] of dirs) {
+        let rr=r+dr, cc=c+dc;
+
+        while(inside(rr,cc)) {
+          if(side(b[rr][cc])===turn ||
+             b[rr][cc].toLowerCase()==='k')
+            break;
+
+          push(r,c,rr,cc);
+
+          if(b[rr][cc])
+            break;
+
+          rr+=dr;
+          cc+=dc;
+        }
+      }
+    }
+  }
+
+  return ms;
+}
+
+function apply(s,m) {
+  const t=clone(s);
+  const b=t.b;
+  const p=b[m.r][m.c];
+  const capture=b[m.rr][m.cc];
+
+  b[m.r][m.c]='';
+
+  b[m.rr][m.cc]=m.promo
+    ? (s.turn==='w'
+      ? m.promo.toUpperCase()
+      : m.promo)
+    : p;
+
+  if(m.enpassant)
+    b[m.r][m.cc]='';
+
+  if(m.castle) {
+    if(m.cc===6) {
+      b[m.rr][5]=b[m.rr][7];
+      b[m.rr][7]='';
+    } else {
+      b[m.rr][3]=b[m.rr][0];
+      b[m.rr][0]='';
+    }
+  }
+
+  if(p==='K')
+    t.castle=t.castle.replace(/[KQ]/g,'');
+
+  if(p==='k')
+    t.castle=t.castle.replace(/[kq]/g,'');
+
+  if((m.r===7 && m.c===0) ||
+     (m.rr===7 && m.cc===0))
+    t.castle=t.castle.replace('Q','');
+
+  if((m.r===7 && m.c===7) ||
+     (m.rr===7 && m.cc===7))
+    t.castle=t.castle.replace('K','');
+
+  if((m.r===0 && m.c===0) ||
+     (m.rr===0 && m.cc===0))
+    t.castle=t.castle.replace('q','');
+
+  if((m.r===0 && m.c===7) ||
+     (m.rr===0 && m.cc===7))
+    t.castle=t.castle.replace('k','');
+
+  t.ep=p.toLowerCase()==='p' &&
+       Math.abs(m.rr-m.r)===2
+    ? [(m.r+m.rr)/2,m.c]
+    : null;
+
+  t.half=(p.toLowerCase()==='p' ||
+          capture || m.enpassant)
+    ? 0 : s.half+1;
+
+  t.full=s.full+(s.turn==='b'?1:0);
+  t.turn=foe(s.turn);
+
+  return t;
+}
+
+function inCheck(s,who) {
+  const king=who==='w'?'K':'k';
+
+  for(let r=0;r<8;r++)
+  for(let c=0;c<8;c++)
+    if(s.b[r][c]===king)
+      return attacked(s,r,c,foe(who));
+
+  return true;
+}
+
+function legal(s) {
+  return pseudo(s).filter(
+    m=>!inCheck(apply(s,m),s.turn)
+  );
+}
+
+function evalS(s) {
+  let v=0;
+
+  for(let r=0;r<8;r++)
+  for(let c=0;c<8;c++) {
+    const p=s.b[r][c];
+
+    if(!p) continue;
+
+    const q=p.toLowerCase();
+
+    const center=4-
+      Math.abs(3.5-r)-
+      Math.abs(3.5-c);
+
+    const bonus=q==='p'
+      ? (side(p)==='w'?6-r:r-1)*8
+      : (q==='n'||q==='b'?center*5:0);
+
+    v+=(side(p)==='w'?1:-1)*
+      (V[q]+bonus);
+  }
+
+  return v;
+}
+
+function order(s,ms) {
+  const score=m=>{
+    const victim=s.b[m.rr][m.cc];
+    const attacker=s.b[m.r][m.c];
+
+    return (victim
+      ? 10*V[victim.toLowerCase()]
+        -V[attacker.toLowerCase()]
+      : 0)
+      +(m.promo?V[m.promo]:0)
+      +(m.castle?40:0);
+  };
+
+  return ms.slice().sort(
+    (a,b)=>score(b)-score(a)
+  );
+}
+
+function nega(s,d,a,b) {
+  const ms=legal(s);
+
+  if(!ms.length)
+    return inCheck(s,s.turn)
+      ? -999999-d : 0;
+
+  if(s.half>=100)
+    return 0;
+
+  if(d===0)
+    return (s.turn==='w'?1:-1)*evalS(s);
+
+  let best=-Infinity;
+
+  for(const m of order(s,ms)) {
+    const v=-nega(
+      apply(s,m),d-1,-b,-a
+    );
+
+    if(v>best) best=v;
+    if(v>a) a=v;
+    if(a>=b) break;
+  }
+
+  return best;
+}
+
+const LV={
+  1:{d:1,n:80},
+  2:{d:2,n:10},
+  3:{d:3,n:3}
+};
+
+function best(s,lv) {
+  const ms=order(s,legal(s));
+
+  if(!ms.length)
+    return null;
+
+  const cfg=LV[lv]||LV[2];
+
+  let bestVal=-Infinity;
+  let choices=[];
+
+  for(const m of ms) {
+    const v=-nega(
+      apply(s,m),
+      cfg.d-1,
+      -Infinity,
+      Infinity
+    );
+
+    if(v>bestVal) {
+      bestVal=v;
+      choices=[m];
+    } else if(v===bestVal) {
+      choices.push(m);
+    }
+  }
+
+  if(lv===1 && Math.random()<.35)
+    return ms[
+      Math.floor(Math.random()*ms.length)
+    ];
+
+  return choices[
+    Math.floor(Math.random()*choices.length)
+  ];
+}
+
+let s=init();
+let sel=null;
+let flipped=false;
+let busy=false;
+let over=false;
+let gen=0;
+let pending=null;
+
+const $=id=>document.getElementById(id);
+
+const mode=()=>$('mode').value;
+
+const humanTurn=()=>
+  mode()==='2'||s.turn===mode();
+
+const hist=[];
+
+function squareName(r,c) {
+  return 'abcdefgh'[c]+(8-r);
+}
+
+function notation(before,m) {
+  const p=before.b[m.r][m.c];
+
+  if(m.castle)
+    return m.cc===6?'O-O':'O-O-O';
+
+  return (p.toLowerCase()==='p'
+    ? '' : p.toUpperCase())
+    +squareName(m.r,m.c)
+    +(before.b[m.rr][m.cc]||m.enpassant
+      ? 'x':'-')
+    +squareName(m.rr,m.cc)
+    +(m.promo
+      ? '='+m.promo.toUpperCase()
+      : '');
+}
+
+function render() {
+  const ms=legal(s);
+  const check=inCheck(s,s.turn);
+  const b=$('board');
+
+  b.innerHTML='';
+
+  const rows=flipped
+    ? [7,6,5,4,3,2,1,0]
+    : [0,1,2,3,4,5,6,7];
+
+  const cols=flipped
+    ? [7,6,5,4,3,2,1,0]
+    : [0,1,2,3,4,5,6,7];
+
+  for(const r of rows)
+  for(const c of cols) {
+    const p=s.b[r][c];
+    const el=document.createElement('button');
+
+    el.type='button';
+    el.className='sq '+((r+c)%2
+      ? 'dark':'light');
+
+    if(p)
+      el.classList.add('occupied');
+
+    if(hist.length) {
+      const lm=hist[hist.length-1].move;
+
+      if(lm && (
+        (lm.r===r && lm.c===c) ||
+        (lm.rr===r && lm.cc===c)
+      ))
+        el.classList.add('last');
+    }
+
+    if(sel &&
+       sel[0]===r &&
+       sel[1]===c)
+      el.classList.add('sel');
+
+    if(sel && ms.some(m=>
+       m.r===sel[0] &&
+       m.c===sel[1] &&
+       m.rr===r &&
+       m.cc===c))
+      el.classList.add('hint');
+
+    if(check &&
+       p===(s.turn==='w'?'K':'k'))
+      el.classList.add('check');
+
+    el.setAttribute(
+      'aria-label',
+      squareName(r,c)+(p?' '+p:'')
+    );
+
+    el.innerHTML=
+      (p?'<span class="pc">'
+        +GLYPH[p]+'</span>':'')
+      +(c===cols[0]
+        ? '<span class="co">'+(8-r)+'</span>'
+        : '')
+      +(r===rows[7]
+        ? '<span class="co right">'
+          +'abcdefgh'[c]+'</span>'
+        : '');
+
+    el.onclick=()=>click(r,c);
+    b.appendChild(el);
+  }
+
+  const status=ms.length===0
+    ? (check
+      ? 'Skakmat! '+
+        (s.turn==='w'?'Hitam':'Putih')+
+        ' menang.'
+      : 'Remis (pat).')
+    : s.half>=100
+    ? 'Remis: aturan 50 langkah.'
+    : (s.turn==='w'?'Putih':'Hitam')
+      +' jalan'
+      +(check?' — Skak!':'')
+      +(busy?' (komputer berpikir...)':'');
+
+  over=ms.length===0||s.half>=100;
+
+  $('status').textContent=status;
+
+  $('moves').textContent='Langkah: '
+    +(hist.length
+      ? hist.map((h,i)=>
+          (i%2===0
+            ? Math.floor(i/2)+1+'. '
+            : '')
+          +h.note
+        ).join('  ')
+      : '—');
+}
+
+function doMove(m) {
+  const old=s;
+
+  s=apply(s,m);
+
+  hist.push({
+    state:old,
+    note:notation(old,m),
+    move:m
+  });
+
+  sel=null;
+
+  render();
+  maybeAI();
+}
+
+function maybeAI() {
+  if(over||humanTurn())
+    return;
+
+  busy=true;
+  render();
+
+  const myGen=++gen;
+
+  setTimeout(()=>{
+    if(myGen!==gen)
+      return;
+
+    const m=best(
+      s,
+      Number($('lvl').value)
+    );
+
+    busy=false;
+
+    if(m)
+      doMove(m);
+    else
+      render();
+  },60);
+}
+
+function click(r,c) {
+  if(over||busy||!humanTurn())
+    return;
+
+  const ms=legal(s).filter(m=>
+    sel &&
+    m.r===sel[0] &&
+    m.c===sel[1] &&
+    m.rr===r &&
+    m.cc===c
+  );
+
+  if(ms.length) {
+    if(ms.some(m=>m.promo)) {
+      pending=ms;
+
+      $('options').innerHTML=
+        ['q','r','b','n'].map(q=>
+          '<button data-q="'+q+
+          '" aria-label="Promosi '+q+'">'
+          +GLYPH[
+            s.turn==='w'
+              ? q.toUpperCase()
+              : q
+          ]
+          +'</button>'
+        ).join('');
+
+      $('promo').classList.add('on');
+      return;
+    }
+
+    doMove(ms[0]);
+    return;
+  }
+
+  if(side(s.b[r][c])===s.turn) {
+    sel=[r,c];
+    render();
+  } else {
+    sel=null;
+    render();
+  }
+}
+
+function newGame() {
+  gen++;
+  busy=false;
+  over=false;
+  sel=null;
+  pending=null;
+
+  s=init();
+  hist.length=0;
+
+  flipped=mode()==='b';
+
+  $('promo').classList.remove('on');
+
+  render();
+  maybeAI();
+}
+
+$('options').onclick=e=>{
+  const q=e.target.closest('button')?.dataset.q;
+
+  if(!q||!pending)
+    return;
+
+  const m=pending.find(x=>x.promo===q);
+
+  pending=null;
+  $('promo').classList.remove('on');
+
+  if(m)
+    doMove(m);
+};
+
+$('new').onclick=newGame;
+
+$('undo').onclick=()=>{
+  if(!hist.length)
+    return;
+
+  gen++;
+  busy=false;
+
+  let n=1;
+
+  if(mode()!=='2' &&
+     hist.length>=2 &&
+     humanTurn())
+    n=2;
+
+  while(n--&&hist.length) {
+    const h=hist.pop();
+    s=h.state;
+  }
+
+  sel=null;
+  over=false;
+
+  render();
+  maybeAI();
+};
+
+$('flip').onclick=()=>{
+  flipped=!flipped;
+  render();
+};
+
+$('mode').onchange=newGame;
+
+$('lvl').onchange=()=>{};
+
+render();
+</script>
+</body>
+</html>

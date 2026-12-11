@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+<defs>
+  <pattern id="grid" width="27" height="27" patternUnits="userSpaceOnUse"><path d="M27 0H0v27" fill="none" stroke="#EDF2F5" opacity=".29"/></pattern>
+  <pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1.8" fill="#EDF2F5" opacity=".7"/></pattern>
+  <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".62" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<path fill="#D5DFEF" d="M0 0h800v500H0z"/>
+<path fill="#B1BFDF" d="M0 346h800v154H0z"/><g transform="rotate(-13 400 250)"><path d="M237 83h352v351H237z" fill="#8C9ABF"/><path d="M220 66h352v351H220z" fill="#EDF2F5"/><path d="M244 90h304v302H244z" fill="none" stroke="#263DAD" stroke-width="2"/><path d="M272 145h128m-128 20h78" stroke="#263DAD" stroke-width="6"/><g fill="#C1CFE8"><rect x="276" y="201" width="108" height="57"/><rect x="403" y="201" width="108" height="57"/><rect x="403" y="281" width="108" height="57"/></g><rect x="276" y="281" width="108" height="57" fill="#F1C650"/><path d="m311 308 13 11 22-24" fill="none" stroke="#182244" stroke-width="5"/></g>
+<rect width="800" height="500" filter="url(#paper)" opacity=".12" style="mix-blend-mode:multiply"/>
+<path d="M20 45V20h25m710 0h25v25M20 455v25h25m710 0h25v-25" stroke="#EDF2F5" stroke-opacity=".75" stroke-width="2" fill="none"/>
+</svg>

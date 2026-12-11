@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+<defs>
+  <pattern id="grid" width="27" height="27" patternUnits="userSpaceOnUse"><path d="M27 0H0v27" fill="none" stroke="#EDF2F5" opacity=".29"/></pattern>
+  <pattern id="dots" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="1.8" fill="#EDF2F5" opacity=".7"/></pattern>
+  <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".62" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<path fill="#DDE4F1" d="M0 0h800v500H0z"/>
+<path d="M0 393h800v107H0z" fill="#A6B7E0"/><g transform="rotate(-9 400 255)"><rect x="171" y="152" width="479" height="234" fill="#879BCB"/><rect x="157" y="129" width="479" height="234" fill="#263DAD"/><rect x="183" y="151" width="427" height="149" fill="#EDF2F5"/><rect x="225" y="178" width="344" height="99" fill="#B1C1E8"/><rect x="262" y="209" width="264" height="37" fill="#182244"/><g stroke="#182244" stroke-width="4" fill="#F1C650"><circle cx="290" cy="229" r="36"/><circle cx="499" cy="229" r="36"/></g><path d="M290 210v38m-19-19h38m190-19v38m-19-19h38" stroke="#182244" stroke-width="4"/><path d="M323 363l25-54h100l25 54" fill="#182244"/><path d="M344 337h107" stroke="#8599D5" stroke-width="3"/></g><g fill="#263DAD"><path d="M44 391h12v25H44zm18-12h12v37H62zm18-12h12v49H80zm18 12h12v37H98zm18-28h12v65h-12zm18 52h12v13h-12z"/></g>
+<rect width="800" height="500" filter="url(#paper)" opacity=".12" style="mix-blend-mode:multiply"/>
+<path d="M20 45V20h25m710 0h25v25M20 455v25h25m710 0h25v-25" stroke="#EDF2F5" stroke-opacity=".75" stroke-width="2" fill="none"/>
+</svg>

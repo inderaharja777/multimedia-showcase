@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/fIPzjB6sfBBCbuDwyVpsy88ckSRIJpA7DgarUxexmE='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <link rel="icon" href="data:,">
+  <title>AI Network Server Scanner | Studio Multimedia · Indera Nata Raharja</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 1rem/1.5 ui-sans-serif, system-ui, sans-serif;
+      color: #f1f5f9;
+      background: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; }
+    main { max-width: 48rem; margin-inline: auto; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { color: #818cf8; font-size: 1.875rem; line-height: 1.2; margin-block-end: 8px; }
+    .muted { color: #94a3b8; }
+    .notice { margin-block: 12px 24px; color: #cbd5e1; }
+    .notice strong { color: #a5b4fc; }
+    form, .result {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 10px 15px -3px rgb(0 0 0 / .18);
+    }
+    form { margin-block-end: 24px; }
+    label { display: block; margin-block-end: 8px; }
+    .fields { display: flex; gap: 16px; }
+    select, button { font: inherit; color: inherit; min-height: 44px; border-radius: 8px; }
+    select { flex: 1; min-width: 0; border: 1px solid #475569; background: #0f172a; padding-inline: 12px; }
+    button { background: #4f46e5; border: 0; padding: 8px 24px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #6366f1; }
+    :focus-visible { outline: 3px solid #a5b4fc; outline-offset: 3px; }
+    .result:not([hidden]) { display: grid; gap: 24px; }
+    .result header { padding-block-end: 16px; border-bottom: 1px solid #334155; }
+    h2 { color: #34d399; font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
+    .server-meta { font-size: .8125rem; }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .metric, .hardware { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 16px; }
+    .metric p, .hardware p { font-size: .875rem; }
+    .metric strong { font-size: 1.5rem; color: #a5b4fc; }
+    .quality strong { color: #fcd34d; font-size: 1.125rem; }
+    .score strong { color: #34d399; }
+    .hardware h3 { color: #a5b4fc; font-size: 1rem; }
+    .hardware p { margin-block-start: 8px; color: #cbd5e1; }
+    .hardware strong { color: #fff; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    @media (max-width: 47.99rem) {
+      .metrics { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 30rem) {
+      body, form, .result { padding: 16px; }
+      .fields { flex-direction: column; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>AI Network Server Scanner</h1>
+    <p class="muted">Praktikum Jaringan Cerdas Multimedia · Indera Nata Raharja</p>
+    <p class="notice"><strong>Simulasi offline.</strong> Semua server dan hasil di halaman ini fiktif. Pilih server contoh untuk melihat hasil yang sudah disiapkan.</p>
+
+    <form id="simulation">
+      <label for="server">Server contoh</label>
+      <div class="fields">
+        <select id="server" required>
+          <option value="atlas">Server Atlas</option>
+          <option value="rasi">Server Rasi</option>
+          <option value="nusa">Server Nusa</option>
+        </select>
+        <button type="submit">Jalankan simulasi</button>
+      </div>
+    </form>
+
+    <p id="status" class="sr-only" role="status"></p>
+    <section class="result" id="result" aria-labelledby="result-title" hidden>
+      <header>
+        <h2 id="result-title">Hasil Analisis untuk <span id="server-name"></span></h2>
+        <p class="server-meta muted">IP Server: <span id="ip"></span> · Status HTTP: <span id="http"></span></p>
+      </header>
+      <div class="metrics">
+        <div class="metric">
+          <p class="muted">Latensi Jaringan</p>
+          <strong id="latency"></strong>
+        </div>
+        <div class="metric quality">
+          <p class="muted">Kualitas Jaringan (AI)</p>
+          <strong id="quality"></strong>
+        </div>
+        <div class="metric score">
+          <p class="muted">Skor Kesehatan</p>
+          <strong id="score"></strong>
+        </div>
+      </div>
+      <div class="hardware">
+        <h3>Estimasi Server &amp; Hardware (Rule-Based AI)</h3>
+        <p><strong>Web Server Signature:</strong> <span id="signature"></span></p>
+        <p><strong>Prediksi Kapasitas Hardware:</strong> <span id="hardware"></span></p>
+      </div>
+    </section>
+  </main>
+  <script>
+    "use strict";
+
+    const examples = new Map([
+      ["atlas", {
+        "server-name": "Server Atlas", ip: "192.0.2.24", http: "200",
+        latency: "24 ms", quality: "Sangat baik", score: "96 / 100",
+        signature: "Nginx (contoh)", hardware: "8 vCPU · 16 GB RAM",
+      }],
+      ["rasi", {
+        "server-name": "Server Rasi", ip: "198.51.100.47", http: "503",
+        latency: "310 ms", quality: "Lambat", score: "38 / 100",
+        signature: "Apache (contoh)", hardware: "2 vCPU · 4 GB RAM",
+      }],
+      ["nusa", {
+        "server-name": "Server Nusa", ip: "203.0.113.63", http: "Tidak ada respons",
+        latency: "Timeout", quality: "Tidak tersedia", score: "0 / 100",
+        signature: "Tidak tersedia", hardware: "Tidak dapat diestimasi",
+      }],
+    ]);
+
+    const server = document.querySelector("#server");
+    const result = document.querySelector("#result");
+    const status = document.querySelector("#status");
+
+    document.querySelector("#simulation").addEventListener("submit", event => {
+      event.preventDefault();
+      const example = examples.get(server.value);
+      if (!example) return;
+
+      for (const [field, value] of Object.entries(example)) {
+        document.getElementById(field).textContent = value;
+      }
+
+      result.hidden = false;
+      status.textContent = `Hasil simulasi ${example["server-name"]} ditampilkan. Latensi: ${example.latency}. Skor kesehatan: ${example.score}.`;
+    });
+  </script>
+</body>
+</html>
